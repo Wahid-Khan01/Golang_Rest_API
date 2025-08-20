@@ -1,5 +1,7 @@
 package main
 
+// This same file with commented explanation is present in explanation/maingo
+
 import (
 	"context"
 	"log"
@@ -11,23 +13,29 @@ import (
 	"time"
 
 	"github.com/Wahid-Khan01/Golang_Rest_API/internal/config"
+	"github.com/Wahid-Khan01/Golang_Rest_API/internal/http/handler/student"
+	"github.com/Wahid-Khan01/Golang_Rest_API/internal/storage/sqlite"
 )
 
 func main() {
-	//load config
 	cfg := config.MustLoad()
-	//db setup
-	//setup router
+
+	storage, err := sqlite.NewTable(cfg)
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	slog.Info("storage initialized")
+
 	router := http.NewServeMux()
-	// Serve Mux ko bahot acche se explain kiya hai explaination/servemux file me
 
-	router.HandleFunc("GET /", func(w http.ResponseWriter, r *http.Request) {
-		w.Write([]byte("Welcome to the student api"))
-	})
-	// iss line ko acche se explain karega file explaination/HandleFunc me
+	router.HandleFunc("GET /api/students/{id}", student.GetByID(storage))
+	router.HandleFunc("GET /api/students", student.GetStudents(storage))
+	router.HandleFunc("PUT /api/students/{id}", student.UpdateStudents(storage))
+	router.HandleFunc("DELETE /api/students/{id}", student.DeleteStudent(storage))
+	router.HandleFunc("DELETE /api/students", student.DeleteAllStudents(storage))
+	router.HandleFunc("POST /api/students", student.NewEntry(storage))
 
-	//setup server
-	// server ka pura explaination explaination/server me hai
 	server := http.Server{
 		Addr:    cfg.Addr,
 		Handler: router,
@@ -52,12 +60,9 @@ func main() {
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
 
-	err := server.Shutdown(ctx)
-	if err != nil {
-		slog.Error("Failed to shutdown the server", slog.String("error", err.Error()))
+	errr := server.Shutdown(ctx)
+	if errr != nil {
+		slog.Error("Failed to shutdown the server", slog.String("error", errr.Error()))
 	}
 	slog.Info("Server Shut down successfully")
 }
-
-// run karne ka command k sath flag bhejna hoga hame
-// go run file-path -config config/local.yaml  agar flag nahi denge toh likh k aayega ki config path is not set and exit hoga or yeh kaam hamarey MustLoad function se hoga

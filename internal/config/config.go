@@ -1,5 +1,7 @@
 package config
 
+// This same file with commented explanation is present in explanation/config_go
+
 import (
 	"flag"
 	"log"
@@ -13,20 +15,18 @@ type HttpServer struct {
 }
 
 type Config struct {
-	Env         string `yaml:"env" env-required:"true" ` //yeh struct tags hote hai golang me jo ham struct me de sakte hai ham isme env-default:"production" yeh bhi de skate hai jissey deploy hote samay environment by default production set hojayega
+	Env         string `yaml:"env" env-required:"true" `
 	StoragePath string `yaml:"storage_path" env-required:"true"`
 	HttpServer  `yaml:"http_server"`
 }
 
-// Yeh function run hona hi chahiye
 func MustLoad() *Config {
 	var configPath string
 
 	configPath = os.Getenv("CONFIG_PATH")
 
 	if configPath == "" {
-		// agar usko environment se nahi milta hai toh ham check karengey k flags me paas kiya gaya hai kya or usko waha se uthayengey
-		flags := flag.String("config", "", "path to the configuration file") // yeh flags hote hai jo ham command run karte samay det ehai jaise k gon run github.com/cmd/students_api/main.go -config  <config_file_path> or isko ham run command se uthake flag naam k package k zariye
+		flags := flag.String("config", "", "path to the configuration file")
 		flag.Parse()
 
 		configPath = *flags
